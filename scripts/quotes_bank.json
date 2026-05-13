@@ -1,0 +1,92 @@
+{
+  "wake": [
+    "The first decision of the day sets the tone for all the others. Win this one.",
+    "Get up. The version of you that you want to become does not snooze.",
+    "Sleep is recovery. Staying in bed past the alarm is avoidance.",
+    "Another day. Another chance to widen the gap between you and where you were.",
+    "The day you want to skip is the day discipline is actually built."
+  ],
+  "workout": [
+    "Train the body before you ask the mind to perform.",
+    "The hardest rep is the one you skip.",
+    "Movement is the cheapest cognitive enhancer.",
+    "Showing up beats peak performance every time."
+  ],
+  "breakfast": [
+    "Fuel the engine before the long block.",
+    "Protein in. Window of opportunity is two hours."
+  ],
+  "learning_1": [
+    "New content. Phone in another room. Desk only.",
+    "If you haven't written it or said it, you don't know it.",
+    "Compound learning happens at the desk, not in the airpods."
+  ],
+  "learning_2": [
+    "Practice is the test. Retrieval beats re-reading.",
+    "Answer-writing is the exam.",
+    "Easy subject when tired = wrong choice. Hard subject when tired = where the gains hide."
+  ],
+  "admin": [
+    "Batch the interruptions. The deep block depends on it.",
+    "Inbox is a queue, not a feed.",
+    "Reply, archive, close. Move on."
+  ],
+  "lunch": [
+    "Eat. Walk. No screens.",
+    "Restore the prefrontal cortex. Afternoon depends on it."
+  ],
+  "deep_work": [
+    "One task. Declared at the start. No exceptions.",
+    "The hardest task of the day is the one you'd avoid. Start there.",
+    "Peak afternoon. Use it on the work that matters."
+  ],
+  "wrap_work": [
+    "Wrap to a clean handoff state.",
+    "Don't leave the block half-finished. Decide: ship or shelve."
+  ],
+  "collab_work": [
+    "Now is meetings, reviews, pairing. NOT new deep work.",
+    "Be useful to the team. Then close it."
+  ],
+  "dinner": [
+    "Light. Quick. Don't sleep on a full stomach.",
+    "Eat to refuel, not to comfort."
+  ],
+  "personal_project": [
+    "What compounds is what you do AFTER the day job.",
+    "Two hours, every day, beats six hours on weekends.",
+    "Independent compounding work. No one's asking for it but future-you will thank you."
+  ],
+  "reading": [
+    "Reading is the cheapest way to borrow another mind for an hour.",
+    "Ten pages a night = thirty books a year. Compound."
+  ],
+  "wind_down": [
+    "The day ends. Close the loops you can. Park the ones you can't.",
+    "Phone away. The notifications can wait until morning."
+  ],
+  "night_review": [
+    "Did you finish what you declared? Write it. One honest sentence.",
+    "Numbers get written down. Memory lies.",
+    "Set tomorrow's ONE priority per track. Sleep on it."
+  ],
+  "sunday_review": [
+    "The week's numbers. All of them. Then the question: did you do the reps, or did you plan?",
+    "If you've planned for two weeks without doing reps, week three is for execution only."
+  ],
+  "sunday_learning": [
+    "Longest block of the week. Pick the weakest area from the review."
+  ],
+  "sunday_backlog": [
+    "Pick what moves the needle. Skip what doesn't.",
+    "Backlog without prioritization is a wishlist."
+  ],
+  "sunday_prep": [
+    "Load tomorrow's first task. Reduce Monday-morning friction.",
+    "Pre-write the week's content. Future-you on Wednesday will thank you."
+  ],
+  "sunday_family": [
+    "Phone away. Be present.",
+    "The schedule serves the life, not the other way around."
+  ]
+}

@@ -1,0 +1,9 @@
+node_modules/
+.nuxt/
+.output/
+data/
+.env
+*.db
+*.db-journal
+.DS_Store
+.git

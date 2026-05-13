@@ -1,0 +1,11 @@
+app = "timebox-notify"
+primary_region = "iad"
+
+[build]
+
+[env]
+  TZ = "UTC"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"
