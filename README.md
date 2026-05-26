@@ -14,6 +14,8 @@ Most time trackers wait. You forget to log, you log retrospectively, the data ro
 
 timebox flips that. The bot pings at each block transition, asks the single question that block was for, and writes the answer to SQLite. The dashboard is the review surface — you go there on Sunday, not Monday morning.
 
+At the end of every block, the bot sends a separate prompt: *"deep work — done?"* with three inline buttons — **Done / Partial / Skip**. One tap, the answer goes into the log, the next block's declaration is now in front of you. The end-of-block prompt is the load-bearing mechanic — it catches the honest answer inside the five-minute window before rationalization replaces it.
+
 The discipline is not in the data. The discipline is in the asking.
 
 ---
@@ -46,7 +48,12 @@ The numeric `chat.id` in the response is yours.
 
 ```bash
 cp app/.env.example app/.env
-# Edit app/.env — fill in TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, APP_PASSWORD, TZ
+# Edit app/.env — fill in:
+#   APP_PASSWORD          — anything you like
+#   TELEGRAM_BOT_TOKEN    — from BotFather
+#   TELEGRAM_CHAT_ID      — from /getUpdates
+#   NOTIFY_SHARED_SECRET  — any long random string; only used between Python and Nuxt
+#   TZ                    — e.g. Asia/Kolkata, America/New_York, UTC
 ```
 
 ### 3. Run the web app
@@ -65,13 +72,16 @@ Open `http://localhost:3000`, log in with `APP_PASSWORD`.
 **Option A — node-cron inside the app** (default, recommended)
 The scheduler runs automatically when the Nuxt server boots. Nothing more to do.
 
-**Option B — standalone Python scheduler** (if you don't want Nuxt running 24/7)
+**Option B — standalone Python scheduler** (recommended; needed for end-of-block prompts)
 ```bash
 cd scripts
 pip3 install -r requirements.txt  # apscheduler, requests
-export TELEGRAM_BOT_TOKEN=... TELEGRAM_CHAT_ID=... TZ=...
+export TELEGRAM_BOT_TOKEN=... TELEGRAM_CHAT_ID=... NOTIFY_SHARED_SECRET=... TZ=...
+export NOTIFY_URL=http://localhost:3000/api/notifications/due-now  # or your prod URL
 python3 scheduler.py
 ```
+
+The Python scheduler does two jobs: (1) fires the time-based block-start notifications with a rotating quote, and (2) every minute, polls Nuxt's `/api/notifications/due-now` for end-of-block prompts with Done/Partial/Skip buttons. Nuxt is the source of truth for "what's ending right now" — so the prompts respect `/late` overrides and manual reorders that the Python process doesn't know about.
 
 **Option C — plain crontab** (lightest)
 ```bash

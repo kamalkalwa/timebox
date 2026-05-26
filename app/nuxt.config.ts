@@ -7,6 +7,7 @@ export default defineNuxtConfig({
     appPassword: process.env.APP_PASSWORD || 'changeme',
     telegramBotToken: process.env.TELEGRAM_BOT_TOKEN || '',
     telegramChatId: process.env.TELEGRAM_CHAT_ID || '',
+    notifySharedSecret: process.env.NOTIFY_SHARED_SECRET || '',
     dbPath: process.env.DB_PATH || './data/timebox.db',
   },
   nitro: {

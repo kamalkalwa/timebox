@@ -179,9 +179,24 @@ For the monthly review page.
 |---------------------|----------|------|
 | Morning             | Daily    | Morning briefing — today's blocks, first declared task |
 | Each block start    | Weekdays | Transition alert — block name, duration, the asked task |
+| **Each block end**  | Daily    | **End-of-block prompt — "X done?" with Done / Partial / Skip buttons** |
 | Lunch               | Weekdays | Expense reminder |
 | Night               | Daily    | Daily summary — blocks done, hours, expenses, streak |
 | Sunday evening      | Sunday   | Weekly stats — full breakdown |
+
+### End-of-block prompt architecture
+
+The end-of-block prompt is the load-bearing accountability mechanic. It fires at the actual end-time of each block (not a fixed cron), so it respects `/late` start adjustments and manual reorders.
+
+Flow:
+
+1. `scripts/scheduler.py` polls `GET /api/notifications/due-now` every minute (at `:15` seconds past, so Nuxt sees the just-completed minute).
+2. Nuxt computes the current minute in `TZ`, walks today's effective schedule (post-`/late` and post-override), and returns any blocks whose `endTime == currentMinute` AND whose log status is still `pending`.
+3. Each returned message is a fully-formed Telegram `sendMessage` payload with an `inline_keyboard` carrying three buttons: `Done`, `Partial`, `Skip`.
+4. Python forwards each payload to `https://api.telegram.org/bot<TOKEN>/sendMessage`.
+5. Button taps come back as Telegram `callback_query` updates, handled by the grammY bot, which writes to `block_logs`.
+
+Auth: requests to `/api/notifications/due-now` require the header `x-notify-secret: $NOTIFY_SHARED_SECRET`. Set the same value in `app/.env` (`NOTIFY_SHARED_SECRET=…`) and as an env var for the Python scheduler process.
 
 ### Notification scheduler logic
 - At midnight: determine tomorrow's day type
