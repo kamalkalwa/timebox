@@ -1,3 +1,5 @@
+import { TZ } from '~/config/user-config'
+
 export function useSchedule() {
   const today = useState<any>('schedule_today', () => null)
   const loading = useState('schedule_loading', () => false)
@@ -21,7 +23,7 @@ export function useSchedule() {
       body: { date, blockStart, status, actualMin, notes, activity, category, plannedMin },
     })
     // Refresh if it's today
-    const todayStr = new Date().toLocaleDateString('en-CA', { timeZone: process.env.TZ || 'UTC' })
+    const todayStr = new Date().toLocaleDateString('en-CA', { timeZone: TZ })
     if (date === todayStr) {
       await fetchToday()
     }

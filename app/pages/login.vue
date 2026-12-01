@@ -1,7 +1,7 @@
 <template>
   <div class="w-full max-w-sm">
     <div class="card">
-      <h1 class="text-xl font-bold text-center mb-6">timebox</h1>
+      <h1 class="text-xl font-bold text-center mb-6">{{ APP_NAME }}</h1>
 
       <form @submit.prevent="handleLogin">
         <input
@@ -21,6 +21,7 @@
 </template>
 
 <script setup lang="ts">
+import { APP_NAME } from '~/config/user-config'
 definePageMeta({ layout: 'auth' })
 
 const password = ref('')

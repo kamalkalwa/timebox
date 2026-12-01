@@ -1,6 +1,7 @@
 import { useDB, schema } from '~/server/database'
 import { eq } from 'drizzle-orm'
 import { refreshBlockAlerts } from '~/server/bot/notifications/scheduler'
+import { TZ } from '~/config/user-config'
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event)
@@ -11,7 +12,7 @@ export default defineEventHandler(async (event) => {
   }
 
   const db = useDB()
-  const today = new Date().toLocaleDateString('en-CA', { timeZone: process.env.TZ || 'UTC' })
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: TZ })
   const now = new Date().toISOString()
 
   // Upsert override for today

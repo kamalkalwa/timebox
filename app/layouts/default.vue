@@ -2,7 +2,7 @@
   <div class="min-h-screen flex">
     <!-- Sidebar -->
     <aside class="w-56 bg-gray-900 border-r border-gray-800 p-4 flex flex-col gap-2 fixed h-full">
-      <div class="text-lg font-bold text-indigo-400 mb-4">timebox</div>
+      <div class="text-lg font-bold text-indigo-400 mb-4">{{ APP_NAME }}</div>
 
       <NuxtLink to="/" class="sidebar-link" active-class="active">
         <span>📊</span> Dashboard
@@ -29,6 +29,7 @@
 </template>
 
 <script setup lang="ts">
+import { APP_NAME } from '~/config/user-config'
 const router = useRouter()
 
 async function logout() {

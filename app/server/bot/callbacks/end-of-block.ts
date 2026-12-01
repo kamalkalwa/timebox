@@ -4,8 +4,9 @@ import { useDB, schema } from '~/server/database'
 import { eq, and } from 'drizzle-orm'
 import type { ScheduleBlock } from '~/server/utils/schedule-config'
 import { getEndTime, CAT_EMOJI } from '~/server/utils/format'
+import { isDeclarationBlock, escapeHtml } from '~/server/utils/output-tracking'
+import { TZ } from '~/config/user-config'
 
-const TZ = process.env.TZ || 'UTC'
 const NOTE_TIMEOUT_MS = 5 * 60 * 1000
 
 const noteWaitMap = new Map<string, { blockStart: string; activity: string; expiresAt: number }>()
@@ -34,13 +35,29 @@ function statusEmoji(status: string): string {
   return '⏳'
 }
 
-function promptText(block: ScheduleBlock): string {
+function promptText(block: ScheduleBlock, declaration?: string | null): string {
   const emoji = CAT_EMOJI[block.category] || '▫️'
   const endTime = getEndTime(block.startTime, block.durationMin)
-  let msg = `${emoji} <b>${block.activity} — done?</b>\n`
+  const declared = isDeclarationBlock(block)
+  let msg = `${emoji} <b>${block.activity} — ${declared ? 'shipped?' : 'done?'}</b>\n`
   msg += `<code>${block.startTime} → ${endTime}  (${block.durationMin}m)</code>`
-  if (block.details) msg += `\n<i>${block.details}</i>`
+  if (declared) {
+    msg += declaration
+      ? `\n🎯 <i>Declared:</i> ${escapeHtml(declaration)}`
+      : '\n🎯 <i>No declaration was made.</i>'
+  } else if (block.details) {
+    msg += `\n<i>${block.details}</i>`
+  }
   return msg
+}
+
+function getTodayLog(blockStart: string) {
+  const db = useDB()
+  return db.select().from(schema.blockLogs)
+    .where(and(
+      eq(schema.blockLogs.date, todayDate()),
+      eq(schema.blockLogs.blockStart, blockStart),
+    )).get()
 }
 
 export async function sendEndOfBlockPrompt(chatId: string, block: ScheduleBlock) {
@@ -122,7 +139,7 @@ export async function endOfBlockCallback(ctx: Context) {
     await logStatus(blockStart, status)
     await ctx.answerCallbackQuery({ text: `${statusEmoji(status)} ${status}` })
 
-    const body = block ? promptText(block) : (ctx.callbackQuery?.message?.text || '')
+    const body = block ? promptText(block, getTodayLog(blockStart)?.declaration) : (ctx.callbackQuery?.message?.text || '')
     const header = `${statusEmoji(status)} <b>Logged: ${status}</b>`
     try {
       await ctx.editMessageText(`${header}\n\n${body}`, {
@@ -138,7 +155,7 @@ export async function endOfBlockCallback(ctx: Context) {
     await ctx.answerCallbackQuery({ text: '↩️ Undone' })
     if (block) {
       try {
-        await ctx.editMessageText(promptText(block), {
+        await ctx.editMessageText(promptText(block, getTodayLog(blockStart)?.declaration), {
           parse_mode: 'HTML',
           reply_markup: statusKeyboard(blockStart),
         })

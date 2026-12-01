@@ -1,5 +1,6 @@
 import { useDB, schema } from '~/server/database'
 import { categorizeExpense } from '~/server/utils/categories'
+import { TZ } from '~/config/user-config'
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event)
@@ -10,11 +11,11 @@ export default defineEventHandler(async (event) => {
   }
 
   const db = useDB()
-  const today = new Date().toLocaleDateString('en-CA', { timeZone: process.env.TZ || 'UTC' })
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: TZ })
 
   const result = db.insert(schema.expenses).values({
     date: date || today,
-    amount: Math.round(Number(amount) * 100), // store in smallest currency unit
+    amount: Math.round(Number(amount) * 100), // store in minor currency units (cents)
     category: category || categorizeExpense(description),
     description,
     loggedVia: loggedVia || 'web',

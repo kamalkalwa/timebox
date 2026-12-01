@@ -1,6 +1,7 @@
 import type { Context } from 'grammy'
 import { getTodayEffectiveSchedule } from '~/server/utils/late-schedule'
 import type { ScheduleBlock } from '~/server/utils/schedule-config'
+import { TZ } from '~/config/user-config'
 
 function getEndTime(startTime: string, durationMin: number): string {
   const [h, m] = startTime.split(':').map(Number)
@@ -12,8 +13,8 @@ function timeRemaining(startTime: string, durationMin: number): string {
   const [h, m] = startTime.split(':').map(Number)
   const blockEnd = h * 60 + m + durationMin
   const now = new Date()
-  const nowIST = new Date(now.toLocaleString('en-US', { timeZone: process.env.TZ || 'UTC' }))
-  const currentMin = nowIST.getHours() * 60 + nowIST.getMinutes()
+  const nowLocal = new Date(now.toLocaleString('en-US', { timeZone: TZ }))
+  const currentMin = nowLocal.getHours() * 60 + nowLocal.getMinutes()
   const remaining = blockEnd - currentMin
   if (remaining <= 0) return '0m'
   const rh = Math.floor(remaining / 60)
@@ -25,8 +26,8 @@ function miniProgress(startTime: string, durationMin: number): string {
   const [h, m] = startTime.split(':').map(Number)
   const blockStart = h * 60 + m
   const now = new Date()
-  const nowIST = new Date(now.toLocaleString('en-US', { timeZone: process.env.TZ || 'UTC' }))
-  const currentMin = nowIST.getHours() * 60 + nowIST.getMinutes()
+  const nowLocal = new Date(now.toLocaleString('en-US', { timeZone: TZ }))
+  const currentMin = nowLocal.getHours() * 60 + nowLocal.getMinutes()
   const elapsed = currentMin - blockStart
   const pct = Math.min(Math.max(elapsed / durationMin, 0), 1)
   const width = 12
@@ -36,8 +37,8 @@ function miniProgress(startTime: string, durationMin: number): string {
 
 function findCurrentAndNext(blocks: ScheduleBlock[]): { current: ScheduleBlock | null; next: ScheduleBlock | null } {
   const now = new Date()
-  const nowIST = new Date(now.toLocaleString('en-US', { timeZone: process.env.TZ || 'UTC' }))
-  const currentMin = nowIST.getHours() * 60 + nowIST.getMinutes()
+  const nowLocal = new Date(now.toLocaleString('en-US', { timeZone: TZ }))
+  const currentMin = nowLocal.getHours() * 60 + nowLocal.getMinutes()
 
   for (let i = 0; i < blocks.length; i++) {
     const [h, m] = blocks[i].startTime.split(':').map(Number)

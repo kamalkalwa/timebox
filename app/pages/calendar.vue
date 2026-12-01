@@ -42,8 +42,10 @@
 </template>
 
 <script setup lang="ts">
+import { TZ } from '~/config/user-config'
+
 const currentMonth = ref(new Date())
-const today = new Date().toLocaleDateString('en-CA', { timeZone: process.env.TZ || 'UTC' })
+const today = new Date().toLocaleDateString('en-CA', { timeZone: TZ })
 
 const monthLabel = computed(() => {
   return currentMonth.value.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })

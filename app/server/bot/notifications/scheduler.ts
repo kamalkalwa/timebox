@@ -4,12 +4,10 @@ import { getDayType, SCHEDULES, DAY_TYPE_LABELS } from '~/server/utils/schedule-
 import type { ScheduleBlock } from '~/server/utils/schedule-config'
 import { CAT_EMOJI, getEndTime, formatWeekTimetable, formatDayFull } from '~/server/utils/format'
 import { getRuleOfTheDay } from '~/server/utils/not-to-do-charter'
-import { sendEndOfBlockPrompt } from '~/server/bot/callbacks/end-of-block'
+import { TZ, NUM_LOCALE, CURRENCY, WEEKLY_TARGETS } from '~/config/user-config'
 
-const TZ = process.env.TZ || 'UTC'
 const jobs: cron.ScheduledTask[] = []
 const blockAlertJobs: cron.ScheduledTask[] = []
-const endPromptJobs: cron.ScheduledTask[] = []
 let activeChatId: string | null = null
 
 function progressBar(done: number, total: number, width = 10): string {
@@ -54,11 +52,9 @@ function clearJobs() {
 }
 
 async function scheduleBlockAlerts(chatId: string) {
-  // Clear old block alert + end-prompt jobs before rescheduling
+  // Clear old block alert jobs before rescheduling
   for (const job of blockAlertJobs) job.stop()
   blockAlertJobs.length = 0
-  for (const job of endPromptJobs) job.stop()
-  endPromptJobs.length = 0
 
   // Use override schedule if /late was used today
   let blocks: ScheduleBlock[]
@@ -72,8 +68,8 @@ async function scheduleBlockAlerts(chatId: string) {
   }
 
   const now = new Date()
-  const nowIST = new Date(now.toLocaleString('en-US', { timeZone: TZ }))
-  const currentMin = nowIST.getHours() * 60 + nowIST.getMinutes()
+  const nowLocal = new Date(now.toLocaleString('en-US', { timeZone: TZ }))
+  const currentMin = nowLocal.getHours() * 60 + nowLocal.getMinutes()
 
   for (const block of blocks) {
     if (block.category === 'sleep') continue
@@ -102,16 +98,9 @@ async function scheduleBlockAlerts(chatId: string) {
       blockAlertJobs.push(job)
     }
 
-    // ── End-of-block status prompt (at block end time) ──
-    const endMin = blockMin + block.durationMin
-    if (endMin > currentMin && endMin < 24 * 60) {
-      const endH = Math.floor(endMin / 60)
-      const endM = endMin % 60
-      const endJob = cron.schedule(`${endM} ${endH} * * *`, () => {
-        sendEndOfBlockPrompt(chatId, block)
-      }, { timezone: TZ, recoverMissedExecutions: true } as any)
-      endPromptJobs.push(endJob)
-    }
+    // End-of-block prompts are owned by the Python service (scripts/scheduler.py),
+    // which polls /api/notifications/due-now. The Node cron here misses executions
+    // on Fly, and double-firing produced duplicate prompts.
   }
 }
 
@@ -155,24 +144,29 @@ async function sendMorningBriefing(chatId: string) {
     checkDate.setDate(checkDate.getDate() - 1)
   }
 
-  // Charter rule for today (Learning subject choice is yours — no fixed rotation)
+  // Charter rule for today
   const rule = getRuleOfTheDay(new Date())
 
   // Part 1: Summary card
   let msg = `<b>☀️ ${DAY_TYPE_LABELS[dayType]}</b>\n\n`
   msg += `<code>┌─────────────────────┐\n`
-  msg += `│ 📚 Learning    ${String((learningMin / 60).toFixed(1) + 'h').padStart(6)} planned │\n`
+  msg += `│ 📚 Learn   ${String((learningMin / 60).toFixed(1) + 'h').padStart(6)} planned │\n`
   msg += `│ 💼 Work    ${String((workMin / 60).toFixed(1) + 'h').padStart(6)} planned │\n`
   msg += `│ 🛠 Build   ${String((personalMin / 60).toFixed(1) + 'h').padStart(6)} planned │\n`
   msg += `│ 💪 Workout ${workoutBlock ? workoutBlock.startTime.padStart(10) : '       N/A'} │\n`
   msg += `│ 📦 Blocks  ${String(blocks.length).padStart(6)} total  │\n`
   msg += `└─────────────────────┘</code>`
 
-  // Learning structure reminder (subject is your call — pick daily)
-  msg += `\n\n<b>📚 Today's Learning: 09:00–12:00</b>\n`
-  msg += `Chunk 1 (09:00): default NEW content\n`
-  msg += `Chunk 2 (10:30): default PRACTICE — answer writing/PYQ\n`
-  msg += `<i>Subject + mode is your call.</i>`
+  // Learning structure reminder — block times derived from today's actual blocks
+  const learningBlocks = blocks.filter((b) => b.category === 'learning')
+  if (learningBlocks.length > 0) {
+    const learningEnd = getEndTime(learningBlocks[learningBlocks.length - 1].startTime, learningBlocks[learningBlocks.length - 1].durationMin)
+    msg += `\n\n<b>📚 Today's learning: ${learningBlocks[0].startTime}–${learningEnd}</b>\n`
+    learningBlocks.forEach((b, i) => {
+      msg += `Block ${i + 1} (${b.startTime}): ${i === 0 ? 'default NEW content' : 'default PRACTICE — problems/retrieval'}\n`
+    })
+    msg += `<i>Subject + mode is your call.</i>`
+  }
 
   // Charter rule of the day
   msg += `\n\n<b>📋 Today's Charter rule (#${rule.id})</b>\n`
@@ -264,13 +258,13 @@ async function sendDailySummary(chatId: string) {
   msg += `│ 🟡 Partial     ${String(partial).padStart(5)} │\n`
   msg += `│ ❌ Skipped     ${String(skipped).padStart(5)} │\n`
   msg += `├──────────────────────┤\n`
-  msg += `│ 📚 Learning      ${((learningMin / 60).toFixed(1) + 'h').padStart(6)} │\n`
+  msg += `│ 📚 Learn     ${((learningMin / 60).toFixed(1) + 'h').padStart(6)} │\n`
   msg += `│ 💼 Work      ${((workMin / 60).toFixed(1) + 'h').padStart(6)} │\n`
   msg += `│ 💪 Workout   ${(workoutMin + 'm').padStart(6)} │\n`
-  msg += `│ 💰 Spent   ${String(Math.round(totalExp)).padStart(6)} │\n`
+  msg += `│ 💰 Spent   ${CURRENCY.symbol}${String(Math.round(totalExp)).padStart(6)} │\n`
   msg += `└──────────────────────┘</code>`
 
-  if (grade === 'S') msg += `\n\n<b>Perfect execution.</b> This is how you build .`
+  if (grade === 'S') msg += `\n\n<b>Perfect execution.</b> This is how compounding works.`
   else if (grade === 'A') msg += `\n\n<b>Strong day.</b> Consistency compounds.`
   else if (grade === 'B') msg += `\n\nDecent. But decent doesn't close the gap.`
   else msg += `\n\nBelow target. Tomorrow is a reset. Use /mvd.`
@@ -308,20 +302,20 @@ async function sendWeeklyStats(chatId: string) {
   msg += `<code>┌────────────────────────────┐\n`
   msg += `│ Category    Actual  Target │\n`
   msg += `├────────────────────────────┤\n`
-  msg += `│ 📚 Learning    ${(totalLearning.toFixed(1) + 'h').padStart(6)}    21h  │\n`
-  msg += `│ 💼 Work    ${(totalWork.toFixed(1) + 'h').padStart(6)}    40h  │\n`
-  msg += `│ 💪 Gym     ${(workoutDays + '/7').padStart(6)}    7/7  │\n`
-  msg += `│ 🛠 Build   ${((totalPrep / 60).toFixed(1) + 'h').padStart(6)}    16h  │\n`
+  msg += `│ 📚 Learn   ${(totalLearning.toFixed(1) + 'h').padStart(6)}  ${(WEEKLY_TARGETS.learningHours + 'h').padStart(5)} │\n`
+  msg += `│ 💼 Work    ${(totalWork.toFixed(1) + 'h').padStart(6)}  ${(WEEKLY_TARGETS.workHours + 'h').padStart(5)} │\n`
+  msg += `│ 💪 Gym     ${(workoutDays + '/' + WEEKLY_TARGETS.gymDays).padStart(6)}  ${(WEEKLY_TARGETS.gymDays + '/' + WEEKLY_TARGETS.gymDays).padStart(5)} │\n`
+  msg += `│ 🛠 Build   ${((totalPrep / 60).toFixed(1) + 'h').padStart(6)}  ${(WEEKLY_TARGETS.buildHours + 'h').padStart(5)} │\n`
   msg += `├────────────────────────────┤\n`
   msg += `│ 📦 Blocks  ${String(totalBlocks).padStart(4)}/${String(totalBlocksPlanned).padEnd(4)}       │\n`
-  msg += `│ 💰 Spent   ${String(Math.round(totalExpenses)).padStart(6)}        │\n`
+  msg += `│ 💰 Spent   ${CURRENCY.symbol}${String(Math.round(totalExpenses)).padStart(6)}        │\n`
   msg += `└────────────────────────────┘</code>`
 
   msg += `\n\n`
-  msg += `Learning  <code>${progressBar(totalLearning, 21)}</code>\n`
-  msg += `Work  <code>${progressBar(totalWork, 40)}</code>\n`
-  msg += `Build <code>${progressBar(totalPrep / 60, 16)}</code>\n`
-  msg += `Gym   <code>${progressBar(workoutDays, 7)}</code>\n`
+  msg += `Learn <code>${progressBar(totalLearning, WEEKLY_TARGETS.learningHours)}</code>\n`
+  msg += `Work  <code>${progressBar(totalWork, WEEKLY_TARGETS.workHours)}</code>\n`
+  msg += `Build <code>${progressBar(totalPrep / 60, WEEKLY_TARGETS.buildHours)}</code>\n`
+  msg += `Gym   <code>${progressBar(workoutDays, WEEKLY_TARGETS.gymDays)}</code>\n`
 
   const blockPct = totalBlocksPlanned > 0 ? Math.round(totalBlocks / totalBlocksPlanned * 100) : 0
   if (blockPct >= 80) msg += `\n<b>Strong week.</b> Keep compounding.`

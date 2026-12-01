@@ -1,11 +1,12 @@
 import { useDB, schema } from '~/server/database'
 import { sql, gte, lte, and } from 'drizzle-orm'
+import { TZ } from '~/config/user-config'
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
   const db = useDB()
 
-  const today = new Date().toLocaleDateString('en-CA', { timeZone: process.env.TZ || 'UTC' })
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: TZ })
   const month = (query.month as string) || today.substring(0, 7)
 
   const expenses = db.select().from(schema.expenses)

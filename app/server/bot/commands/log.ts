@@ -1,6 +1,7 @@
 import type { Context } from 'grammy'
 import { getTodaySchedule } from '~/server/utils/schedule-config'
 import { calculateXP, getLifetimeXP, maybeGetCelebration, getLevel } from '~/server/utils/gamification'
+import { TZ } from '~/config/user-config'
 
 export async function logCommand(ctx: Context) {
   const text = ctx.message?.text || ''
@@ -34,7 +35,7 @@ export async function logCommand(ctx: Context) {
   }
 
   const block = blocks[blockIndex]
-  const today = new Date().toLocaleDateString('en-CA', { timeZone: process.env.TZ || 'UTC' })
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: TZ })
 
   const { useDB, schema } = await import('~/server/database')
   const { eq, and } = await import('drizzle-orm')

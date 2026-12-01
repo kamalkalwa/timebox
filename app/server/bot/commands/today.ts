@@ -1,6 +1,7 @@
 import type { Context } from 'grammy'
 import { getDayType, DAY_TYPE_LABELS } from '~/server/utils/schedule-config'
 import { getTodayEffectiveSchedule } from '~/server/utils/late-schedule'
+import { TZ } from '~/config/user-config'
 
 function getEndTime(startTime: string, durationMin: number): string {
   const [h, m] = startTime.split(':').map(Number)
@@ -19,14 +20,14 @@ export async function todayCommand(ctx: Context) {
 
   // Find current block
   const now = new Date()
-  const nowIST = new Date(now.toLocaleString('en-US', { timeZone: process.env.TZ || 'UTC' }))
-  const currentMin = nowIST.getHours() * 60 + nowIST.getMinutes()
+  const nowLocal = new Date(now.toLocaleString('en-US', { timeZone: TZ }))
+  const currentMin = nowLocal.getHours() * 60 + nowLocal.getMinutes()
 
   // Get logs for today
   const { useDB, schema } = await import('~/server/database')
   const { eq } = await import('drizzle-orm')
   const db = useDB()
-  const today = now.toLocaleDateString('en-CA', { timeZone: process.env.TZ || 'UTC' })
+  const today = now.toLocaleDateString('en-CA', { timeZone: TZ })
   const logs = db.select().from(schema.blockLogs)
     .where(eq(schema.blockLogs.date, today))
     .all()

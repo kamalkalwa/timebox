@@ -12,7 +12,7 @@ export async function charterCommand(ctx: Context) {
   }
 
   let msg = `<b>📋 THE NOT-TO-DO CHARTER</b>\n`
-  msg += `<i>Pre-mortem made actionable. 40 rules built from real failure modes.</i>\n\n`
+  msg += `<i>Pre-mortem made actionable. ${CHARTER.length} rules built from real failure modes.</i>\n\n`
   msg += `<b>⚡ Today's rule to defend (#${today.id})</b>\n`
   msg += `<i>${today.rule}</i>\n\n`
   msg += `─────────────\n\n`

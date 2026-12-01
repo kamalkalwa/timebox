@@ -5,6 +5,6 @@ export default defineConfig({
   out: './server/database/migrations',
   dialect: 'sqlite',
   dbCredentials: {
-    url: process.env.DB_PATH || './data/wealth.db',
+    url: process.env.DB_PATH || './data/timebox.db',
   },
 })

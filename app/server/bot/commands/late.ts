@@ -3,8 +3,7 @@ import { getDayType, SCHEDULES, DAY_TYPE_LABELS } from '~/server/utils/schedule-
 import { generateLateSchedule } from '~/server/utils/late-schedule'
 import { CAT_EMOJI, getEndTime } from '~/server/utils/format'
 import { refreshBlockAlerts } from '~/server/bot/notifications/scheduler'
-
-const TZ = process.env.TZ || 'UTC'
+import { TZ } from '~/config/user-config'
 
 export async function lateCommand(ctx: Context) {
   const text = ctx.message?.text || ''
@@ -18,10 +17,10 @@ export async function lateCommand(ctx: Context) {
     const m = parts[1] ? parseInt(parts[1]) : 0
     lateStart = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
   } else {
-    // Default to current IST time
+    // Default to the current local time
     const now = new Date()
-    const nowIST = new Date(now.toLocaleString('en-US', { timeZone: TZ }))
-    lateStart = `${String(nowIST.getHours()).padStart(2, '0')}:${String(nowIST.getMinutes()).padStart(2, '0')}`
+    const nowLocal = new Date(now.toLocaleString('en-US', { timeZone: TZ }))
+    lateStart = `${String(nowLocal.getHours()).padStart(2, '0')}:${String(nowLocal.getMinutes()).padStart(2, '0')}`
   }
 
   const today = new Date()
@@ -118,7 +117,7 @@ export async function lateCommand(ctx: Context) {
 
   msg += `\n<code>┌─────────────────────┐\n`
   msg += `│ 💼 Work    ${((workMin / 60).toFixed(1) + 'h').padStart(6)} today │\n`
-  msg += `│ 📚 Learning    ${((learningMin / 60).toFixed(1) + 'h').padStart(6)} today │\n`
+  msg += `│ 📚 Learn   ${((learningMin / 60).toFixed(1) + 'h').padStart(6)} today │\n`
   msg += `│ 💪 Workout ${(workoutMin + 'm').padStart(6)} today │\n`
   msg += `│ 📦 Blocks  ${String(nonSleep.length).padStart(6)} total │\n`
   msg += `└─────────────────────┘</code>`

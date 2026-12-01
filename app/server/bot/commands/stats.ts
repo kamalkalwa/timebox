@@ -2,6 +2,7 @@ import type { Context } from 'grammy'
 import { getTodaySchedule } from '~/server/utils/schedule-config'
 import { DAY_TYPE_LABELS } from '~/server/utils/schedule-config'
 import { getRollingConsistency, getTodayXP, getLifetimeXP, getLevel } from '~/server/utils/gamification'
+import { TZ, NUM_LOCALE, CURRENCY } from '~/config/user-config'
 
 function progressBar(done: number, total: number, width = 12): string {
   if (total === 0) return '░'.repeat(width) + ' 0%'
@@ -16,7 +17,7 @@ export async function statsCommand(ctx: Context) {
   const { eq } = await import('drizzle-orm')
   const db = useDB()
 
-  const today = new Date().toLocaleDateString('en-CA', { timeZone: process.env.TZ || 'UTC' })
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: TZ })
   const { dayType, blocks } = getTodaySchedule()
 
   const logs = db.select().from(schema.blockLogs)
@@ -69,7 +70,7 @@ export async function statsCommand(ctx: Context) {
 
   // Money
   msg += `<b>━━━ Money ━━━</b>\n`
-  msg += `<code>  💰 ${totalExp.toLocaleString()}`
+  msg += `<code>  💰 ${CURRENCY.symbol}${totalExp.toLocaleString(NUM_LOCALE)}`
   if (expenses.length > 0) {
     msg += ` (${expenses.length} items)`
   }

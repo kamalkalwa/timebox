@@ -1,5 +1,6 @@
 import type { Context } from 'grammy'
 import { getWeeklyChain, getRollingConsistency, getLifetimeXP, getLevel } from '~/server/utils/gamification'
+import { TZ, NUM_LOCALE, CURRENCY, WEEKLY_TARGETS } from '~/config/user-config'
 
 function progressBar(current: number, target: number, width = 10): string {
   const pct = Math.min(current / target, 1)
@@ -17,7 +18,7 @@ export async function weekCommand(ctx: Context) {
   const dayOfWeek = now.getDay()
   const monday = new Date(now)
   monday.setDate(now.getDate() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1))
-  const mondayStr = monday.toLocaleDateString('en-CA', { timeZone: process.env.TZ || 'UTC' })
+  const mondayStr = monday.toLocaleDateString('en-CA', { timeZone: TZ })
   const daysIn = Math.min(7, Math.floor((now.getTime() - monday.getTime()) / 86400000) + 1)
 
   const logs = db.select().from(schema.blockLogs)
@@ -58,10 +59,10 @@ export async function weekCommand(ctx: Context) {
   ])
 
   const targets = [
-    { key: 'learning', label: 'Learning', targetH: 39, emoji: '📚' },
-    { key: 'work', label: 'Work', targetH: 32.5, emoji: '💼' },
-    { key: 'workout', label: 'Gym', targetH: 7, emoji: '💪', isCount: true, count: workoutDays },
-    { key: 'content', label: 'Content', targetH: 11, emoji: '📝' },
+    { key: 'learning', label: 'Learning', targetH: WEEKLY_TARGETS.learningHours, emoji: '📚' },
+    { key: 'work', label: 'Work', targetH: WEEKLY_TARGETS.workHours, emoji: '💼' },
+    { key: 'workout', label: 'Gym', targetH: WEEKLY_TARGETS.gymDays, emoji: '💪', isCount: true, count: workoutDays },
+    { key: 'content', label: 'Content', targetH: WEEKLY_TARGETS.contentHours, emoji: '📝' },
   ]
 
   let msg = `<b>📊 WEEKLY SCORECARD</b>\n`
@@ -82,7 +83,7 @@ export async function weekCommand(ctx: Context) {
   // Chain visualization
   msg += `\n<b>━━━ Chains ━━━</b>\n`
   msg += `<code>`
-  const chainLabels = ['Learning   ', 'Gym    ', 'Work   ', 'Content']
+  const chainLabels = ['Learn  ', 'Gym    ', 'Work   ', 'Content']
   for (let i = 0; i < chains.length; i++) {
     const dayLine = chains[i].split('\n')[1] // just the ✓/✗ line
     msg += `${chainLabels[i]} ${dayLine}\n`
@@ -94,7 +95,7 @@ export async function weekCommand(ctx: Context) {
   const totalSkipped = logs.filter(l => l.status === 'skipped').length
 
   msg += `\n<code>📦 Blocks: ${totalDone} done · ${totalSkipped} skipped\n`
-  msg += `💰 Spent:  ${totalExp.toLocaleString()}</code>\n`
+  msg += `💰 Spent:  ${CURRENCY.symbol}${totalExp.toLocaleString(NUM_LOCALE)}</code>\n`
 
   // Gamification footer
   msg += `\n<code>🎯 Consistency: ${consistency.score}/${consistency.total} days\n`
@@ -103,7 +104,7 @@ export async function weekCommand(ctx: Context) {
   // Pace warnings
   const learningHrs = (catMin['learning'] || 0) / 60
   const learningPace = daysIn > 0 ? (learningHrs / daysIn) * 7 : 0
-  if (daysIn >= 3 && learningPace < 35) {
+  if (daysIn >= 3 && learningPace < WEEKLY_TARGETS.learningHours * 0.9) {
     msg += `\n\n⚠️ <i>Learning pace: ${learningPace.toFixed(0)}h/week projected. Below target.</i>`
   }
 

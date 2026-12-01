@@ -81,7 +81,9 @@ add(fire_due_now, CronTrigger(second=15, timezone=TZ))
 
 # ── Daily (every day) ─────────────────────────────────────────────────────────
 add(fire, CronTrigger(hour=6,  minute=58, timezone=TZ), args=["wake"])
-add(fire, CronTrigger(hour=22, minute=58, timezone=TZ), args=["night_review"])
+# Fires inside Reading (22:00–22:30), before the phone-free wind-down block —
+# nothing should need the phone after that.
+add(fire, CronTrigger(hour=22, minute=5,  timezone=TZ), args=["night_review"])
 
 # ── Mon-Sat (weekday template) ───────────────────────────────────────────────
 add(fire, CronTrigger(day_of_week="mon-sat", hour=7,  minute=28, timezone=TZ), args=["workout"])

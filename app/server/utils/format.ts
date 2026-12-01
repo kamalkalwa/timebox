@@ -1,5 +1,6 @@
 import { getDayType, SCHEDULES, DAY_TYPE_LABELS } from '~/server/utils/schedule-config'
 import type { ScheduleBlock } from '~/server/utils/schedule-config'
+import { TZ } from '~/config/user-config'
 
 export function getEndTime(startTime: string, durationMin: number): string {
   const [h, m] = startTime.split(':').map(Number)
@@ -8,7 +9,7 @@ export function getEndTime(startTime: string, durationMin: number): string {
 }
 
 export const CAT_EMOJI: Record<string, string> = {
-  learning: '📚', work: '💼', workout: '💪', prep: '🎯', outreach: '📤',
+  learning: '📚', work: '💼', workout: '💪',
   personal: '🛠', family: '❤️', buffer: '⏸', admin: '⚙️', meals: '🍽', sleep: '😴',
 }
 
@@ -17,7 +18,7 @@ const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 export function formatDayCompact(date: Date): string {
   const dayType = getDayType(date)
   const blocks = SCHEDULES[dayType]
-  const dateStr = date.toLocaleDateString('en-CA', { timeZone: process.env.TZ || 'UTC' })
+  const dateStr = date.toLocaleDateString('en-CA', { timeZone: TZ })
   const dayName = DAY_NAMES[date.getDay()]
 
   const catMin: Record<string, number> = {}
@@ -55,7 +56,7 @@ export function formatWeekTimetable(): string[] {
   const dayOfWeek = now.getDay()
   const monday = new Date(now)
   monday.setDate(now.getDate() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1))
-  const todayStr = now.toLocaleDateString('en-CA', { timeZone: process.env.TZ || 'UTC' })
+  const todayStr = now.toLocaleDateString('en-CA', { timeZone: TZ })
 
   const messages: string[] = []
   let part1 = `<b>📋 WEEKLY TIMETABLE (Mon–Thu)</b>\n\n`
@@ -64,7 +65,7 @@ export function formatWeekTimetable(): string[] {
   for (let i = 0; i < 7; i++) {
     const date = new Date(monday)
     date.setDate(monday.getDate() + i)
-    const dateStr = date.toLocaleDateString('en-CA', { timeZone: process.env.TZ || 'UTC' })
+    const dateStr = date.toLocaleDateString('en-CA', { timeZone: TZ })
     const prefix = dateStr === todayStr ? '▶ ' : ''
     const dayMsg = prefix + formatDayCompact(date) + '\n'
 
@@ -83,7 +84,7 @@ export function formatWeekTimetable(): string[] {
 export function formatDayFull(date: Date): string {
   const dayType = getDayType(date)
   const blocks = SCHEDULES[dayType]
-  const dateStr = date.toLocaleDateString('en-CA', { timeZone: process.env.TZ || 'UTC' })
+  const dateStr = date.toLocaleDateString('en-CA', { timeZone: TZ })
 
   let msg = `<b>📅 ${DAY_TYPE_LABELS[dayType]}</b>  <code>${dateStr}</code>\n\n`
 

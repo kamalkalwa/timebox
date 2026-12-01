@@ -21,13 +21,50 @@ export const blockLogs = sqliteTable('block_logs', {
   plannedMin: integer('planned_min').notNull(),
   actualMin: integer('actual_min'),
   notes: text('notes'),
+  declaration: text('declaration'), // stated at block start: the session's ONE deliverable
+  output: text('output'), // stated at block end: what actually shipped
   loggedVia: text('logged_via').notNull().default('web'), // web | telegram
+})
+
+export const budgets = sqliteTable('budgets', {
+  category: text('category').primaryKey(), // ExpenseCategory slug
+  cap: integer('cap').notNull(), // monthly cap in minor currency units (cents)
+})
+
+export const dayPlans = sqliteTable('day_plans', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  date: text('date').notNull(), // YYYY-MM-DD the plan is FOR
+  track: text('track').notNull(), // work | learning | build | general
+  priority: text('priority').notNull(),
+})
+
+export const mealLogs = sqliteTable('meal_logs', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  date: text('date').notNull(), // YYYY-MM-DD
+  time: text('time').notNull(), // HH:MM local time (TZ)
+  category: text('category').notNull(), // protein | junk | outside | home
+  description: text('description').notNull(),
+})
+
+export const workoutLogs = sqliteTable('workout_logs', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  date: text('date').notNull(), // YYYY-MM-DD
+  exercise: text('exercise').notNull(), // normalized lowercase
+  weight: integer('weight'), // grams; null = bodyweight
+  reps: integer('reps'),
+  sets: integer('sets'),
+  raw: text('raw').notNull(), // exactly what was typed — never lost to a parse bug
+})
+
+export const weightLogs = sqliteTable('weight_logs', {
+  date: text('date').primaryKey(), // YYYY-MM-DD — one entry per day
+  grams: integer('grams').notNull(),
 })
 
 export const expenses = sqliteTable('expenses', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   date: text('date').notNull(), // YYYY-MM-DD
-  amount: integer('amount').notNull(), // stored as smallest currency unit
+  amount: integer('amount').notNull(), // minor currency units (cents)
   category: text('category').notNull(),
   description: text('description').notNull(),
   loggedVia: text('logged_via').notNull().default('web'),
@@ -42,7 +79,7 @@ export const dailySummaries = sqliteTable('daily_summaries', {
   contentMin: integer('content_min').notNull().default(0),
   blocksDone: integer('blocks_done').notNull().default(0),
   blocksTotal: integer('blocks_total').notNull().default(0),
-  totalExpenses: integer('total_expenses').notNull().default(0), // stored as smallest currency unit
+  totalExpenses: integer('total_expenses').notNull().default(0), // minor currency units (cents)
 })
 
 export const scheduleOverrides = sqliteTable('schedule_overrides', {

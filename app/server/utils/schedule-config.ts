@@ -21,6 +21,12 @@ export const DAY_TYPE_LABELS: Record<DayType, string> = {
 // This is a template. Edit the blocks below to match your day.
 // The bot does not care what each block is — it cares that you declared
 // what you'd do AND it asks at block end whether you finished.
+//
+// Category drives behavior:
+//   work / learning           → declaration at start + "shipped?" at end
+//   personal (60+ min)        → same, tracked as the "build" track
+//   family                    → no prompts at all (phone-free time)
+//   meals / family            → fixed anchors that /late never moves
 // ═══════════════════════════════════════════════════════════════════
 const WEEKDAY: ScheduleBlock[] = [
   { startTime: '07:00', durationMin: 30, activity: 'Wake + morning routine', details: 'No phone. Water. Get ready.', category: 'buffer' },
@@ -28,7 +34,7 @@ const WEEKDAY: ScheduleBlock[] = [
   { startTime: '08:30', durationMin: 30, activity: 'Breakfast + shower', category: 'meals' },
   { startTime: '09:00', durationMin: 90, activity: 'Learning — Block 1', details: 'Default: new content (study / read / take notes). Phone in another room.', category: 'learning' },
   { startTime: '10:30', durationMin: 90, activity: 'Learning — Block 2', details: 'Default: practice (problems / answer writing / retrieval).', category: 'learning' },
-  { startTime: '12:00', durationMin: 60, activity: 'Admin + Communication', details: 'Slack, email, batched admin. Async catch-up.', category: 'admin' },
+  { startTime: '12:00', durationMin: 60, activity: 'Admin + Communication', details: 'Chat, email, batched admin. Async catch-up.', category: 'admin' },
   { startTime: '13:00', durationMin: 60, activity: 'Lunch + walk', details: 'Eat. Walk. No screens.', category: 'meals' },
   { startTime: '14:00', durationMin: 90, activity: 'Work — Deep block', details: 'Hardest task of the day. Declare deliverable at start.', category: 'work' },
   { startTime: '15:30', durationMin: 10, activity: 'Break', details: 'Stand, water, walk. No phone.', category: 'buffer' },
@@ -48,7 +54,7 @@ const WEEKDAY: ScheduleBlock[] = [
 const SUNDAY: ScheduleBlock[] = [
   { startTime: '08:00', durationMin: 60, activity: 'Wake + slow start', details: 'Later wake. No alarm.', category: 'buffer' },
   { startTime: '09:00', durationMin: 60, activity: 'Light workout', details: 'Yoga, walk, or stretching. Recovery, not intensity.', category: 'workout' },
-  { startTime: '10:00', durationMin: 60, activity: 'Weekly review', details: 'Numbers. Goals. What worked. What did not. Pick next week\'s ONE priority per track.', category: 'admin' },
+  { startTime: '10:00', durationMin: 60, activity: 'Weekly review', details: 'Numbers (hours per track, spend vs caps, workout days), charter rules broken. Pick next week\'s ONE priority per track.', category: 'admin' },
   { startTime: '11:00', durationMin: 120, activity: 'Learning — Deep session', details: 'Longer block. Pick weakest area from review.', category: 'learning' },
   { startTime: '13:00', durationMin: 60, activity: 'Lunch', details: 'Long, relaxed. No screens.', category: 'meals' },
   { startTime: '14:00', durationMin: 120, activity: 'Personal project / Backlog', details: 'Week\'s leftover priorities. Side project deep dive.', category: 'personal' },

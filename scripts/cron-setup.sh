@@ -19,7 +19,7 @@ SCRIPT="python3 $(pwd)/telegram-notify.py"
 # ── timebox notifications ────────────────────────────────────────
 # Daily (every day)
 58 6  * * *   $SCRIPT wake
-58 22 * * *   $SCRIPT night_review
+5  22 * * *   $SCRIPT night_review
 
 # Mon-Sat (weekday template)
 28 7  * * 1-6 $SCRIPT workout

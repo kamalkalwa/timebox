@@ -17,7 +17,8 @@ export default defineNuxtConfig({
     },
     noExternals: false,
     rollupConfig: {
-      external: ['node-cron', 'better-sqlite3'],
+      // agent-sdk must stay unbundled: it spawns its own bundled CLI at runtime
+      external: ['node-cron', 'better-sqlite3', '@anthropic-ai/claude-agent-sdk'],
     },
   },
 })

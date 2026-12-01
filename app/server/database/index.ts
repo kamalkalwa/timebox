@@ -6,7 +6,7 @@ import * as schema from './schema'
 
 let _db: ReturnType<typeof drizzle> | null = null
 
-function createTables(sqlite: InstanceType<typeof Database>) {
+export function createTables(sqlite: InstanceType<typeof Database>) {
   sqlite.exec(`
     CREATE TABLE IF NOT EXISTS schedule_templates (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -56,6 +56,37 @@ function createTables(sqlite: InstanceType<typeof Database>) {
       blocks TEXT NOT NULL,
       created_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS budgets (
+      category TEXT PRIMARY KEY,
+      cap INTEGER NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS day_plans (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      date TEXT NOT NULL,
+      track TEXT NOT NULL,
+      priority TEXT NOT NULL,
+      UNIQUE(date, track)
+    );
+    CREATE TABLE IF NOT EXISTS meal_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      date TEXT NOT NULL,
+      time TEXT NOT NULL,
+      category TEXT NOT NULL,
+      description TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS workout_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      date TEXT NOT NULL,
+      exercise TEXT NOT NULL,
+      weight INTEGER,
+      reps INTEGER,
+      sets INTEGER,
+      raw TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS weight_logs (
+      date TEXT PRIMARY KEY,
+      grams INTEGER NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS monthly_metrics (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       month TEXT NOT NULL UNIQUE,
@@ -78,6 +109,14 @@ function createTables(sqlite: InstanceType<typeof Database>) {
   `)
 }
 
+// Older databases predate these columns; CREATE TABLE IF NOT EXISTS won't add them.
+export function migrate(sqlite: InstanceType<typeof Database>) {
+  const cols = (sqlite.prepare('PRAGMA table_info(block_logs)').all() as Array<{ name: string }>)
+    .map(c => c.name)
+  if (!cols.includes('declaration')) sqlite.exec('ALTER TABLE block_logs ADD COLUMN declaration TEXT')
+  if (!cols.includes('output')) sqlite.exec('ALTER TABLE block_logs ADD COLUMN output TEXT')
+}
+
 export function useDB() {
   if (!_db) {
     const config = useRuntimeConfig()
@@ -87,6 +126,7 @@ export function useDB() {
     sqlite.pragma('journal_mode = WAL')
     sqlite.pragma('foreign_keys = ON')
     createTables(sqlite)
+    migrate(sqlite)
     _db = drizzle(sqlite, { schema })
   }
   return _db

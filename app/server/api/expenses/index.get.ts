@@ -1,5 +1,6 @@
 import { useDB, schema } from '~/server/database'
 import { eq, desc, and, gte, lte } from 'drizzle-orm'
+import { TZ } from '~/config/user-config'
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
@@ -29,7 +30,7 @@ export default defineEventHandler(async (event) => {
   // Default: last 30 days
   const thirtyDaysAgo = new Date()
   thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
-  const from = thirtyDaysAgo.toLocaleDateString('en-CA', { timeZone: process.env.TZ || 'UTC' })
+  const from = thirtyDaysAgo.toLocaleDateString('en-CA', { timeZone: TZ })
 
   return q.where(gte(schema.expenses.date, from)).all()
 })

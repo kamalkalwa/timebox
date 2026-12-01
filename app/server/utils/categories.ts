@@ -25,7 +25,7 @@ export const CATEGORY_LABELS: Record<ActivityCategory, string> = {
   work: 'Work',
   learning: 'Learning',
   workout: 'Workout',
-  personal: 'Personal',
+  personal: 'Personal/Build',
   family: 'Family',
   admin: 'Admin',
   meals: 'Meals',
@@ -35,29 +35,60 @@ export const CATEGORY_LABELS: Record<ActivityCategory, string> = {
 
 export type ExpenseCategory =
   | 'food'
-  | 'transport'
-  | 'subscriptions'
+  | 'coffee'
   | 'shopping'
-  | 'bills'
-  | 'investments'
-  | 'other'
+  | 'personal'
+  | 'sim_phone'
+  | 'subscription'
+  | 'local_transport'
+  | 'hotel'
+  | 'flight'
+  | 'attraction'
+  | 'entertainment'
+  | 'medical'
+  | 'visa'
+  | 'loan'
+  | 'investment'
+  | 'misc'
 
-export const EXPENSE_KEYWORDS: Record<ExpenseCategory, string[]> = {
-  food: ['coffee', 'lunch', 'dinner', 'breakfast', 'snack', 'restaurant', 'tea', 'cafe'],
-  transport: ['uber', 'taxi', 'fuel', 'metro', 'bus', 'parking', 'fare'],
-  subscriptions: ['netflix', 'spotify', 'youtube', 'prime', 'chatgpt', 'cursor', 'github', 'notion'],
-  shopping: ['amazon', 'clothes', 'shoes', 'electronics', 'phone'],
-  bills: ['electricity', 'water', 'gas', 'wifi', 'internet', 'mobile', 'rent'],
-  investments: ['mutual fund', 'investment', 'stocks', 'etf', 'index fund'],
-  other: [],
+// Display labels used in ledger lines: "1,250 USD | SHOPPING | Running shoes"
+export const EXPENSE_LABELS: Record<ExpenseCategory, string> = {
+  food: 'FOOD',
+  coffee: 'COFFEE',
+  shopping: 'SHOPPING',
+  personal: 'PERSONAL',
+  sim_phone: 'SIM/PHONE',
+  subscription: 'SUBSCRIPTION',
+  local_transport: 'LOCAL TRANSPORT',
+  hotel: 'HOTEL',
+  flight: 'FLIGHT',
+  attraction: 'ATTRACTION',
+  entertainment: 'ENTERTAINMENT',
+  medical: 'MEDICAL',
+  visa: 'VISA',
+  loan: 'LOAN',
+  investment: 'INVESTMENT',
+  misc: 'MISC',
 }
 
+// Keyword lists live in config/keywords.ts (fork-editable); re-exported here
+// so existing importers keep working.
+import { EXPENSE_KEYWORDS } from '~/config/keywords'
+export { EXPENSE_KEYWORDS }
+
 export function categorizeExpense(description: string): ExpenseCategory {
-  const lower = description.toLowerCase()
+  const lower = ` ${description.toLowerCase()} `
   for (const [category, keywords] of Object.entries(EXPENSE_KEYWORDS)) {
     if (keywords.some(kw => lower.includes(kw))) {
       return category as ExpenseCategory
     }
   }
-  return 'other'
+  return 'misc'
+}
+
+// Resolve user input like "sim/phone", "LOCAL TRANSPORT", "local_transport" to a slug
+export function resolveExpenseCategory(input: string): ExpenseCategory | null {
+  const norm = input.trim().toLowerCase().replace(/[\s/-]+/g, '_')
+  const slugs = Object.keys(EXPENSE_LABELS) as ExpenseCategory[]
+  return slugs.find(s => s === norm) ?? null
 }

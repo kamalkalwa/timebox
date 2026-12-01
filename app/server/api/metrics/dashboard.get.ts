@@ -1,10 +1,11 @@
 import { useDB, schema } from '~/server/database'
 import { eq, gte, and, sql } from 'drizzle-orm'
 import { getTodaySchedule, getCurrentBlock } from '~/server/utils/schedule-config'
+import { TZ } from '~/config/user-config'
 
 export default defineEventHandler(async () => {
   const db = useDB()
-  const today = new Date().toLocaleDateString('en-CA', { timeZone: process.env.TZ || 'UTC' })
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: TZ })
   const { dayType } = getTodaySchedule()
   const { current, next } = getCurrentBlock()
 
@@ -21,7 +22,7 @@ export default defineEventHandler(async () => {
   const dayOfWeek = now.getDay()
   const monday = new Date(now)
   monday.setDate(now.getDate() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1))
-  const mondayStr = monday.toLocaleDateString('en-CA', { timeZone: process.env.TZ || 'UTC' })
+  const mondayStr = monday.toLocaleDateString('en-CA', { timeZone: TZ })
 
   const weekLogs = db.select().from(schema.blockLogs)
     .where(and(
@@ -45,7 +46,7 @@ export default defineEventHandler(async () => {
   let streak = 0
   const checkDate = new Date(now)
   while (true) {
-    const dateStr = checkDate.toLocaleDateString('en-CA', { timeZone: process.env.TZ || 'UTC' })
+    const dateStr = checkDate.toLocaleDateString('en-CA', { timeZone: TZ })
     const dayLogs = db.select().from(schema.blockLogs)
       .where(and(
         eq(schema.blockLogs.date, dateStr),

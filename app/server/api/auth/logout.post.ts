@@ -1,4 +1,4 @@
 export default defineEventHandler((event) => {
-  deleteCookie(event, 'wa_session', { path: '/' })
+  deleteCookie(event, 'timebox_session', { path: '/' })
   return { ok: true }
 })

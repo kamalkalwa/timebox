@@ -1,6 +1,7 @@
 import type { Context } from 'grammy'
 import { getDayType, SCHEDULES, DAY_TYPE_LABELS } from '~/server/utils/schedule-config'
 import type { ScheduleBlock } from '~/server/utils/schedule-config'
+import { TZ } from '~/config/user-config'
 
 function getEndTime(startTime: string, durationMin: number): string {
   const [h, m] = startTime.split(':').map(Number)
@@ -9,14 +10,14 @@ function getEndTime(startTime: string, durationMin: number): string {
 }
 
 const CAT_EMOJI: Record<string, string> = {
-  learning: '📚', work: '💼', workout: '💪', prep: '🎯', outreach: '📤',
+  learning: '📚', work: '💼', workout: '💪', personal: '🛠',
   family: '❤️', buffer: '⏸', admin: '⚙️', meals: '🍽', sleep: '😴',
 }
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 function formatDaySchedule(date: Date, blocks: ScheduleBlock[], dayType: string): string {
-  const dateStr = date.toLocaleDateString('en-CA', { timeZone: process.env.TZ || 'UTC' })
+  const dateStr = date.toLocaleDateString('en-CA', { timeZone: TZ })
   const dayName = DAY_NAMES[date.getDay()]
 
   // Group by category for summary
@@ -69,8 +70,8 @@ export async function timetableCommand(ctx: Context) {
     const dayType = getDayType(date)
     const blocks = SCHEDULES[dayType]
 
-    const isToday = date.toLocaleDateString('en-CA', { timeZone: process.env.TZ || 'UTC' }) ===
-      now.toLocaleDateString('en-CA', { timeZone: process.env.TZ || 'UTC' })
+    const isToday = date.toLocaleDateString('en-CA', { timeZone: TZ }) ===
+      now.toLocaleDateString('en-CA', { timeZone: TZ })
 
     if (isToday) {
       msg += `▶ `
@@ -92,8 +93,8 @@ export async function timetableCommand(ctx: Context) {
       const dayType = getDayType(date)
       const blocks = SCHEDULES[dayType]
 
-      const isToday = date.toLocaleDateString('en-CA', { timeZone: process.env.TZ || 'UTC' }) ===
-        now.toLocaleDateString('en-CA', { timeZone: process.env.TZ || 'UTC' })
+      const isToday = date.toLocaleDateString('en-CA', { timeZone: TZ }) ===
+        now.toLocaleDateString('en-CA', { timeZone: TZ })
 
       const prefix = isToday ? '▶ ' : ''
       const dayMsg = prefix + formatDaySchedule(date, blocks, dayType) + '\n'

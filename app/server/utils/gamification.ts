@@ -1,9 +1,11 @@
+import { TZ } from '~/config/user-config'
+
 // XP values per category (per completed block)
 // Tune these to reflect what you care most about finishing.
 const XP_PER_BLOCK: Record<string, number> = {
+  learning: 15, // bias toward what compounds
   work: 10,
-  learning: 15,    // bias toward what compounds
-  workout: 20,     // hard to do, high reward
+  workout: 20, // hard to do, high reward
   personal: 12,
   family: 5,
   admin: 5,
@@ -33,7 +35,7 @@ export async function getRollingConsistency(days = 14): Promise<{ score: number;
   for (let i = 0; i < days; i++) {
     const d = new Date(now)
     d.setDate(d.getDate() - i)
-    const dateStr = d.toLocaleDateString('en-CA', { timeZone: process.env.TZ || 'UTC' })
+    const dateStr = d.toLocaleDateString('en-CA', { timeZone: TZ })
     dates[dateStr] = false
   }
 
@@ -71,7 +73,7 @@ export async function getTodayXP(): Promise<number> {
   const { eq } = await import('drizzle-orm')
   const db = useDB()
 
-  const today = new Date().toLocaleDateString('en-CA', { timeZone: process.env.TZ || 'UTC' })
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: TZ })
   const logs = db.select().from(schema.blockLogs)
     .where(eq(schema.blockLogs.date, today))
     .all()
@@ -100,8 +102,8 @@ export async function getWeeklyChain(category?: string): Promise<string> {
   for (let i = 0; i < 7; i++) {
     const d = new Date(monday)
     d.setDate(monday.getDate() + i)
-    const dateStr = d.toLocaleDateString('en-CA', { timeZone: process.env.TZ || 'UTC' })
-    const today = now.toLocaleDateString('en-CA', { timeZone: process.env.TZ || 'UTC' })
+    const dateStr = d.toLocaleDateString('en-CA', { timeZone: TZ })
+    const today = now.toLocaleDateString('en-CA', { timeZone: TZ })
 
     if (dateStr > today) {
       chain.push('·')

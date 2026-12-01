@@ -6,8 +6,7 @@ import type { EventOverrideInput, EventOverrideResult } from '~/server/utils/eve
 import type { ScheduleBlock } from '~/server/utils/schedule-config'
 import { CAT_EMOJI, getEndTime } from '~/server/utils/format'
 import { refreshBlockAlerts } from '~/server/bot/notifications/scheduler'
-
-const TZ = process.env.TZ || 'UTC'
+import { TZ } from '~/config/user-config'
 
 // Pending overrides awaiting confirmation, keyed by user ID
 const pendingOverrides = new Map<number, {

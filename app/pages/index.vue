@@ -13,12 +13,12 @@
       <StatCard
         title="Learning This Week"
         :value="`${dashboard.learningHoursThisWeek}h`"
-        subtitle="Target: 38-40h"
+        :subtitle="`Target: ${WEEKLY_TARGETS.learningHours}h`"
         color="indigo"
       />
       <StatCard
         title="Expenses This Month"
-        :value="`${Math.round(dashboard.expensesThisMonth).toLocaleString()}`"
+        :value="`${CURRENCY.symbol}${Math.round(dashboard.expensesThisMonth).toLocaleString(NUM_LOCALE)}`"
         color="amber"
       />
       <StatCard
@@ -92,6 +92,7 @@
 </template>
 
 <script setup lang="ts">
+import { WEEKLY_TARGETS, CURRENCY, NUM_LOCALE } from '~/config/user-config'
 const { data: dashboard, fetchDashboard } = useDashboard()
 const { today: schedule, fetchToday, logBlock, saveReorder } = useSchedule()
 

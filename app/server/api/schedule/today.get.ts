@@ -1,13 +1,14 @@
 import { getTodaySchedule } from '~/server/utils/schedule-config'
 import { useDB, schema } from '~/server/database'
 import { eq } from 'drizzle-orm'
+import { TZ } from '~/config/user-config'
 
 export default defineEventHandler(async () => {
   const db = useDB()
   const now = new Date()
-  const today = now.toLocaleDateString('en-CA', { timeZone: process.env.TZ || 'UTC' })
-  const nowIST = new Date(now.toLocaleString('en-US', { timeZone: process.env.TZ || 'UTC' }))
-  const currentMin = nowIST.getHours() * 60 + nowIST.getMinutes()
+  const today = now.toLocaleDateString('en-CA', { timeZone: TZ })
+  const nowLocal = new Date(now.toLocaleString('en-US', { timeZone: TZ }))
+  const currentMin = nowLocal.getHours() * 60 + nowLocal.getMinutes()
 
   // Check for manual reorder override
   const override = db.select().from(schema.scheduleOverrides)
