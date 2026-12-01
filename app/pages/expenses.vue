@@ -51,7 +51,7 @@
                 <div class="font-medium">{{ exp.description }}</div>
                 <div class="text-sm text-gray-500">{{ exp.date }} · {{ exp.category }} · via {{ exp.loggedVia }}</div>
               </div>
-              <div class="font-semibold text-amber-400">{{ CURRENCY.symbol }}{{ (exp.amount / 100).toLocaleString(NUM_LOCALE) }}</div>
+              <div class="font-semibold text-amber-400">{{ CURRENCY.symbol }}{{ (exp.amount / 100).toLocaleString(NUM_LOCALE, { minimumFractionDigits: exp.amount % 100 ? 2 : 0, maximumFractionDigits: 2 }) }}</div>
             </div>
           </div>
         </div>

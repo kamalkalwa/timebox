@@ -4,6 +4,35 @@ A self-hosted Telegram bot and Nuxt dashboard for running your day in time block
 
 Single user, one SQLite file, runs on a $4 VPS or fly.io.
 
+![Dashboard: today's blocks with done, partial and skipped status, the current block, weekly learning hours and month spend](docs/screenshots/dashboard.png)
+
+| A past day | Expenses |
+|---|---|
+| ![Day view: every block of the day with its status and done/partial/skipped counts](docs/screenshots/day.png) | ![Expense ledger with the month's total by category, entries logged from Telegram and bank SMS](docs/screenshots/expenses.png) |
+
+The screenshots use demo data.
+
+```mermaid
+flowchart LR
+    TG[Telegram chat] <-->|grammY, long polling| BOT
+    SMS[Phone SMS forwarder] -->|POST /api/sms-ingest| API
+    PY[Python scheduler] -->|polls /api/notifications/due-now| API
+    PY -->|block-start and end-of-block prompts| TG
+    subgraph APP[Nuxt app]
+        BOT[Bot commands and buttons]
+        AI[Claude assistant]
+        API[REST API]
+        CRON[node-cron: briefing, summaries]
+        UI[Dashboard]
+    end
+    BOT -->|free text| AI
+    AI -->|log tools, read-only query_db| DB[(SQLite)]
+    BOT --> DB
+    API --> DB
+    UI --> API
+    CRON -->|messages| TG
+```
+
 ## Features
 
 **Schedule and check-ins**
@@ -55,11 +84,10 @@ cp app/.env.example app/.env
 ```bash
 cd app
 npm install
-npm run db:migrate
 npm run dev
 ```
 
-Open `http://localhost:3000` and log in with `APP_PASSWORD`. The bot and the node-cron jobs start with the server.
+Open `http://localhost:3000` and log in with `APP_PASSWORD`. The SQLite file and its tables are created on first start, and the bot and the node-cron jobs start with the server.
 
 **4. Run the Python scheduler** (needed for end-of-block prompts).
 

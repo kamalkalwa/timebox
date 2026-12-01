@@ -47,7 +47,7 @@ export default defineEventHandler(async (event) => {
 
     if (!block) {
       const { getDayType, SCHEDULES } = await import('~/server/utils/schedule-config')
-      const dateObj = new Date(date + 'T00:00:00+05:30')
+      const dateObj = new Date(date + 'T12:00:00') // local noon: correct weekday in any TZ
       const dayType = getDayType(dateObj)
       block = SCHEDULES[dayType].find((b: any) => b.startTime === blockStart)
       // Fallback: match by activity name

@@ -8,7 +8,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, message: 'Invalid date format. Use YYYY-MM-DD.' })
   }
 
-  const dateObj = new Date(date + 'T00:00:00+05:30')
+  const dateObj = new Date(date + 'T12:00:00') // local noon: correct weekday in any TZ
   const dayType = getDayType(dateObj)
   const blocks = SCHEDULES[dayType]
   const db = useDB()
